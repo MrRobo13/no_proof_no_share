@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>No Proof, No Share Demo</title>
+</head>
+<body>
+  <h1>No Proof, No Share Demo</h1>
+  <input id="file" type="file" />
+  <button id="start">Create Share Request</button>
+  <pre id="output"></pre>
+
+  <script type="module">
+    import { NoProofNoShareClient } from './platform_sdk.js';
+
+    const client = new NoProofNoShareClient('http://127.0.0.1:8000');
+    const output = document.getElementById('output');
+
+    document.getElementById('start').addEventListener('click', async () => {
+      const file = document.getElementById('file').files[0];
+      if (!file) {
+        output.textContent = 'Please choose a file first.';
+        return;
+      }
+
+      try {
+        const created = await client.createShareRequest({
+          file,
+          participantIds: ['person_a', 'person_b'],
+          requesterParticipantId: 'person_a',
+          context: { platform: 'web', share_type: 'upload', audience: 'private' }
+        });
+
+        output.textContent = JSON.stringify(created, null, 2);
+      } catch (err) {
+        output.textContent = String(err);
+      }
+    });
+  </script>
+</body>
+</html>
